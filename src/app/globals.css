@@ -1,26 +1,461 @@
 @import "tailwindcss";
 
+/*
+  Sistem desain GO GUIDE - Astra
+  Arah: bidang warna solid, sudut membulat, dan lengkung vektor.
+  Biru Astra untuk blok struktur, oranye solid untuk tindakan utama.
+  Hindari warna pucat, neon, dan gradien.
+*/
+
+@theme {
+  /* Netral */
+  --color-paper: #eef1f5;
+  --color-surface: #ffffff;
+  --color-line: #d6dde6;
+  --color-ink: #0c1420;
+  --color-ink-muted: #51606f;
+
+  /* Biru Astra solid */
+  --color-astra-50: #e8f0fb;
+  --color-astra-100: #cadff7;
+  --color-astra-400: #2f7fd8;
+  --color-astra-500: #0b5bbe;
+  --color-astra-700: #08458f;
+  --color-astra-900: #062c5e;
+
+  /* Aksen solid */
+  --color-accent: #e8700a;
+  --color-accent-deep: #bc5a05;
+
+  /* Status solid (teks putih di atasnya lolos WCAG AA) */
+  --color-ok: #15803d;
+  --color-ok-soft: #dcefe3;
+  --color-warn: #a15c00;
+  --color-warn-soft: #f7e8d2;
+  --color-stop: #b3242a;
+  --color-stop-soft: #f7e0e1;
+
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-heading), var(--font-ui), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-mono-ui), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 26px;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --paper: #eef1f5;
+  --surface: #ffffff;
+  --surface-sunken: #e4eaf2;
+  --line: #d6dde6;
+  --ink: #0c1420;
+  --ink-muted: #51606f;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root.dark {
+  color-scheme: dark;
+  --paper: #06192f;
+  --surface: #0c2744;
+  --surface-sunken: #082036;
+  --line: #16456f;
+  --ink: #eff5fb;
+  --ink-muted: #a3b7cb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    font-weight: 600;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-astra-100);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* --- Permukaan --- */
+
+@utility panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* Blok biru solid untuk kepala halaman dan panel identitas */
+@utility panel-solid {
+  background: var(--color-astra-500);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+}
+
+@utility panel-deep {
+  background: var(--color-astra-900);
+  color: #ffffff;
+  border-radius: var(--radius-md);
+}
+
+@utility ink-muted {
+  color: var(--ink-muted);
+}
+
+@utility label-caps {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+@utility display-1 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+
+@utility display-2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+/* --- Kontrol --- */
+
+@utility btn-base {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.6875rem 1.375rem;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    transform 0.08s ease;
+}
+
+@utility btn-primary {
+  background: var(--color-accent);
+  color: #ffffff;
+  border-color: var(--color-accent);
+}
+
+@utility btn-secondary {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+@utility btn-on-solid {
+  background: #ffffff;
+  color: var(--color-astra-700);
+  border-color: #ffffff;
+}
+
+@utility btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+@utility field {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 0.6875rem 0.875rem;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+/* Lengkung dekoratif: pita melengkung di dasar blok warna solid */
+@utility curve-bottom {
+  border-bottom-left-radius: 50% 26px;
+  border-bottom-right-radius: 50% 26px;
+}
+
+/* Dokumen cetak: hanya muncul di kertas, bergaya makalah dengan huruf serif. */
+.pd-doc {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 2.2cm 2cm;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+
+  .pd-doc {
+    display: block;
+    max-width: 17cm;
+    margin: 0 auto;
+    counter-reset: pd-section;
+    font-family: "Latin Modern Roman", "CMU Serif", Cambria, Georgia, "Times New Roman", serif;
+    font-size: 10.5pt;
+    line-height: 1.5;
+    color: #000000;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  .pd-doc p {
+    margin: 0 0 0.6em;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .pd-head {
+    text-align: center;
+    margin-bottom: 1.6em;
+  }
+
+  .pd-org {
+    font-variant: small-caps;
+    letter-spacing: 0.06em;
+    font-size: 9.5pt;
+    margin-bottom: 0.8em;
+  }
+
+  .pd-title {
+    font-family: inherit;
+    font-size: 17pt;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: 0;
+    margin: 0 0 0.35em;
+  }
+
+  .pd-subtitle {
+    font-size: 11pt;
+    font-style: italic;
+    margin: 0 0 0.6em;
+  }
+
+  .pd-meta {
+    font-size: 9pt;
+    border-top: 0.5pt solid #000000;
+    border-bottom: 0.5pt solid #000000;
+    padding: 0.35em 0;
+    margin: 0;
+  }
+
+  .pd-abstract {
+    margin: 0 1.2cm 1.6em;
+    font-size: 10pt;
+  }
+
+  .pd-abstract-title {
+    text-align: center;
+    font-weight: 700;
+    font-variant: small-caps;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.4em !important;
+  }
+
+  .pd-section {
+    margin-bottom: 1.2em;
+  }
+
+  .pd-doc h2 {
+    counter-increment: pd-section;
+    font-family: inherit;
+    font-size: 12pt;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin: 1.2em 0 0.5em;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .pd-doc h2::before {
+    content: counter(pd-section) ". ";
+  }
+
+  .pd-lead {
+    font-style: italic;
+    margin-top: 0.8em !important;
+    margin-bottom: 0.3em !important;
+  }
+
+  .pd-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9.5pt;
+    margin: 0.5em 0 1em;
+    text-align: left;
+  }
+
+  .pd-caption {
+    caption-side: top;
+    text-align: left;
+    font-size: 9pt;
+    font-style: italic;
+    padding-bottom: 0.35em;
+  }
+
+  .pd-table thead th {
+    border-top: 1pt solid #000000;
+    border-bottom: 0.5pt solid #000000;
+    padding: 0.35em 0.4em;
+    font-weight: 700;
+  }
+
+  .pd-table tbody td,
+  .pd-table tbody th {
+    border-bottom: 0.25pt solid #999999;
+    padding: 0.3em 0.4em;
+    vertical-align: top;
+  }
+
+  .pd-table tbody tr:last-child td,
+  .pd-table tbody tr:last-child th {
+    border-bottom: 1pt solid #000000;
+  }
+
+  .pd-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .pd-table-kv th {
+    width: 32%;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .pd-table-kv tbody tr:first-child th,
+  .pd-table-kv tbody tr:first-child td {
+    border-top: 1pt solid #000000;
+  }
+
+  .pd-num {
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /* Lebar kolom tabel rincian supaya tidak ada judul yang terpotong */
+  .pd-table-item th:nth-child(1),
+  .pd-table-item td:nth-child(1) {
+    width: 7%;
+  }
+
+  .pd-table-item th:nth-child(2),
+  .pd-table-item td:nth-child(2) {
+    width: 33%;
+  }
+
+  .pd-table-item th:nth-child(3),
+  .pd-table-item td:nth-child(3) {
+    width: 42%;
+  }
+
+  .pd-table-item th:nth-child(4),
+  .pd-table-item td:nth-child(4) {
+    width: 9%;
+  }
+
+  .pd-table-item th:nth-child(5),
+  .pd-table-item td:nth-child(5) {
+    width: 9%;
+  }
+
+  /* Baris judul tabel ikut tercetak ulang bila tabel terpotong antar halaman */
+  .pd-table thead {
+    display: table-header-group;
+  }
+
+  .pd-table tbody {
+    display: table-row-group;
+  }
+
+  .pd-list {
+    margin: 0.3em 0 0.8em 1.4em;
+    padding: 0;
+  }
+
+  .pd-list li {
+    margin-bottom: 0.3em;
+  }
+
+  .pd-dl {
+    margin: 0 0 0.6em;
+  }
+
+  .pd-dl dt {
+    font-style: italic;
+    margin-top: 0.3em;
+  }
+
+  .pd-dl dd {
+    margin: 0 0 0.3em 1.4em;
+  }
+
+  .pd-sign {
+    display: flex;
+    gap: 2cm;
+    margin-top: 2em;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    font-size: 10pt;
+  }
+
+  .pd-sign > div {
+    flex: 1;
+    text-align: center;
+  }
+
+  .pd-sign-line {
+    border-bottom: 0.5pt solid #000000;
+    height: 2.2cm;
+  }
+
+  .pd-sign-name {
+    margin-top: 0.3em !important;
+  }
+
+  .pd-foot {
+    margin-top: 2em;
+    padding-top: 0.5em;
+    border-top: 0.5pt solid #000000;
+    font-size: 8.5pt;
+    font-style: italic;
+    text-align: left;
+  }
 }

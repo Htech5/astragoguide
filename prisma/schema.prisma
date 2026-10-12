@@ -1,0 +1,157 @@
+// GO GUIDE - Siap Jalan Check
+// Runtime pakai DATABASE_URL (pooled). Migrasi pakai DIRECT_URL (lihat prisma7.config.ts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  EMPLOYEE
+}
+
+enum QuestionSection {
+  VRC_MOTOR
+  VRC_MOBIL
+  FIT_A
+  FIT_C
+}
+
+enum VehicleType {
+  MOTOR
+  MOBIL
+}
+
+enum Rag {
+  HIJAU
+  KUNING
+  MERAH
+}
+
+enum FinalStatus {
+  SIAP_JALAN
+  HOLD
+  TIDAK_JALAN
+}
+
+model User {
+  id           String       @id @default(cuid())
+  username     String       @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  submissions  Submission[]
+  auditLogs    AuditLog[]
+}
+
+model Question {
+  id          String          @id @default(cuid())
+  section     QuestionSection
+  text        String
+  howToCheck  String?
+  label2      String
+  label1      String
+  label0      String
+  isCritical  Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  sortOrder   Int
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  answers     Answer[]
+
+  @@index([section, isActive, sortOrder])
+}
+
+model Branch {
+  id          String       @id @default(cuid())
+  name        String
+  city        String
+  isActive    Boolean      @default(true)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  submissions Submission[]
+
+  @@unique([name, city])
+  @@index([isActive, city])
+}
+
+model Submission {
+  id                 String      @id @default(cuid())
+  name               String
+  position           String
+  branchId           String?
+  branch             Branch?     @relation(fields: [branchId], references: [id])
+  branchNameSnapshot String
+  citySnapshot       String
+  vehicleType        VehicleType
+  createdById        String
+  createdBy          User        @relation(fields: [createdById], references: [id])
+  vrcScore           Int
+  vrcMax             Int
+  vrcPercent         Float
+  vrcStatus          Rag
+  vrcReason          String?
+  fitScore           Int
+  fitMax             Int
+  fitStatus          Rag
+  fitReason          String?
+  finalStatus        FinalStatus
+  temperature        Decimal     @db.Decimal(4, 1)
+  temperatureScore   Int
+  createdAt          DateTime    @default(now())
+  answers            Answer[]
+
+  @@index([createdAt])
+  @@index([finalStatus])
+  @@index([vehicleType])
+  @@index([citySnapshot])
+  @@index([branchId])
+}
+
+model Answer {
+  id                  String          @id @default(cuid())
+  submissionId        String
+  submission          Submission      @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  questionId          String?
+  question            Question?       @relation(fields: [questionId], references: [id])
+  section             QuestionSection
+  questionTextSnapshot String
+  optionLabelSnapshot String
+  score               Int
+  isCriticalSnapshot  Boolean
+  sortOrder           Int
+
+  @@index([submissionId])
+  @@index([questionId])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id])
+  action    String
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  key       String
+  createdAt DateTime @default(now())
+
+  @@index([key, createdAt])
+}
