@@ -1,4 +1,4 @@
-// GO GUIDE - Siap Jalan Check
+// SAFETY ON THE GO - Siap Jalan Check
 // Runtime pakai DATABASE_URL (pooled). Migrasi pakai DIRECT_URL (lihat prisma7.config.ts).
 
 generator client {
