@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
+import { FINAL_LABEL } from "@/lib/scoring";
 
 export interface BranchOption {
   id: string;
@@ -149,7 +150,7 @@ export function FilterBar({ cities, branches, withSearch = false, basePath }: Pr
                 <option value="">Semua status</option>
                 <option value="SIAP_JALAN">SIAP JALAN</option>
                 <option value="HOLD">HOLD</option>
-                <option value="TIDAK_JALAN">TIDAK JALAN</option>
+                <option value="TIDAK_JALAN">{FINAL_LABEL.TIDAK_JALAN}</option>
               </select>
             </label>
 

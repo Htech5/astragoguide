@@ -49,7 +49,7 @@ export const FIT_LABEL: Record<Rag, string> = { HIJAU: "FIT", KUNING: "HOLD", ME
 export const FINAL_LABEL: Record<FinalStatus, string> = {
   SIAP_JALAN: "SIAP JALAN",
   HOLD: "HOLD",
-  TIDAK_JALAN: "TIDAK JALAN",
+  TIDAK_JALAN: "TIDAK DISARANKAN",
 };
 
 export function round1(n: number): number {
@@ -146,6 +146,6 @@ export function finalStatus(vrc: Rag, fit: Rag): FinalStatus {
 
 export const FINAL_MEANING: Record<FinalStatus, string> = {
   SIAP_JALAN: "Karyawan dapat memulai mobilisasi sesuai rencana.",
-  HOLD: "Keberangkatan ditunda sampai perbaikan atau pemulihan selesai dan penilaian ulang menghasilkan status hijau.",
-  TIDAK_JALAN: "Mobilisasi dibatalkan atau dialihkan pada hari tersebut.",
+  HOLD: "Mobilisasi disarankan ditunda sampai perbaikan atau pemulihan selesai dan penilaian ulang menghasilkan status hijau.",
+  TIDAK_JALAN: "Mobilisasi hari ini direkomendasikan tidak dilakukan. Jadwalkan ulang atau alihkan penugasan setelah berkoordinasi dengan atasan.",
 };

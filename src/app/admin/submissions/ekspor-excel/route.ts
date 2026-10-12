@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { BRAND } from "@/lib/brand";
 import { parseFilters } from "@/lib/admin-filters";
 import { EXPORT_HEADERS, exportFileName, getExportRows } from "@/lib/export-rows";
 import { requireRole, SessionError } from "@/lib/session";
@@ -18,7 +19,7 @@ export async function GET(req: Request) {
   const rows = await getExportRows(filters);
 
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "GO GUIDE – Siap Jalan Check";
+  workbook.creator = `${BRAND.appName} – ${BRAND.appTagline}`;
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Submissions", {

@@ -16,6 +16,7 @@ import {
   YAxis,
 } from "recharts";
 import type { DashboardData } from "@/lib/admin-stats";
+import { FINAL_LABEL } from "@/lib/scoring";
 
 const GREEN = "#0f7b3f";
 const YELLOW = "#c98200";
@@ -58,7 +59,7 @@ export function StatusDonut({ data }: { data: DashboardData["statusTotals"] }) {
   const rows = [
     { name: "SIAP JALAN", value: data.SIAP_JALAN, fill: GREEN },
     { name: "HOLD", value: data.HOLD, fill: YELLOW },
-    { name: "TIDAK JALAN", value: data.TIDAK_JALAN, fill: RED },
+    { name: FINAL_LABEL.TIDAK_JALAN, value: data.TIDAK_JALAN, fill: RED },
   ].filter((r) => r.value > 0);
 
   if (rows.length === 0) return <EmptyState label="Belum ada submission pada periode ini." />;
@@ -97,7 +98,7 @@ export function VehicleBar({ data }: { data: DashboardData["vehicleTotals"] }) {
         <Legend wrapperStyle={AXIS} />
         <Bar dataKey="SIAP_JALAN" name="SIAP JALAN" stackId="a" fill={GREEN} radius={[0, 0, 0, 0]} />
         <Bar dataKey="HOLD" name="HOLD" stackId="a" fill={YELLOW} />
-        <Bar dataKey="TIDAK_JALAN" name="TIDAK JALAN" stackId="a" fill={RED} radius={[2, 2, 0, 0]} />
+        <Bar dataKey="TIDAK_JALAN" name={FINAL_LABEL.TIDAK_JALAN} stackId="a" fill={RED} radius={[2, 2, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -150,7 +151,7 @@ export function TrendArea({ data }: { data: DashboardData["trend"] }) {
         <Legend wrapperStyle={AXIS} />
         <Area dataKey="SIAP_JALAN" name="SIAP JALAN" stackId="1" stroke={GREEN} fill={GREEN} fillOpacity={0.9} />
         <Area dataKey="HOLD" name="HOLD" stackId="1" stroke={YELLOW} fill={YELLOW} fillOpacity={0.9} />
-        <Area dataKey="TIDAK_JALAN" name="TIDAK JALAN" stackId="1" stroke={RED} fill={RED} fillOpacity={0.9} />
+        <Area dataKey="TIDAK_JALAN" name={FINAL_LABEL.TIDAK_JALAN} stackId="1" stroke={RED} fill={RED} fillOpacity={0.9} />
       </AreaChart>
     </ResponsiveContainer>
   );
@@ -197,7 +198,7 @@ export function CityStackedBar({ data }: { data: DashboardData["cities"] }) {
         <Legend wrapperStyle={AXIS} />
         <Bar dataKey="SIAP_JALAN" name="SIAP JALAN" stackId="a" fill={GREEN} />
         <Bar dataKey="HOLD" name="HOLD" stackId="a" fill={YELLOW} />
-        <Bar dataKey="TIDAK_JALAN" name="TIDAK JALAN" stackId="a" fill={RED} radius={[0, 2, 2, 0]} />
+        <Bar dataKey="TIDAK_JALAN" name={FINAL_LABEL.TIDAK_JALAN} stackId="a" fill={RED} radius={[0, 2, 2, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -214,7 +215,7 @@ export function CityRiskBar({ data }: { data: DashboardData["cities"] }) {
         <XAxis type="number" domain={[0, 100]} unit="%" tick={AXIS} />
         <YAxis type="category" dataKey="city" width={110} tick={AXIS} />
         <Tooltip formatter={(v) => `${String(v)}%`} />
-        <Bar dataKey="persenRisiko" name="HOLD + TIDAK JALAN" fill={RED} radius={[0, 2, 2, 0]} />
+        <Bar dataKey="persenRisiko" name={`HOLD + ${FINAL_LABEL.TIDAK_JALAN}`} fill={RED} radius={[0, 2, 2, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { DashboardData } from "@/lib/admin-stats";
+import { FINAL_LABEL } from "@/lib/scoring";
 
 type Row = DashboardData["cities"][number];
 type SortKey = keyof Pick<
@@ -14,7 +15,7 @@ const COLUMNS: Array<{ key: SortKey; label: string; numeric: boolean }> = [
   { key: "total", label: "Total submit", numeric: true },
   { key: "SIAP_JALAN", label: "SIAP JALAN", numeric: true },
   { key: "HOLD", label: "HOLD", numeric: true },
-  { key: "TIDAK_JALAN", label: "TIDAK JALAN", numeric: true },
+  { key: "TIDAK_JALAN", label: FINAL_LABEL.TIDAK_JALAN, numeric: true },
   { key: "persenSiap", label: "% SIAP JALAN", numeric: true },
 ];
 

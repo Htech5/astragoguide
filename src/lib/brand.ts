@@ -1,5 +1,5 @@
 export const BRAND = {
-  appName: "GO GUIDE",
+  appName: "SAFETY ON THE GO",
   appTagline: "Siap Jalan Check",
   organization: "Astra",
   /** Ganti file ini dengan logo Anda, tidak perlu mengubah kode. */

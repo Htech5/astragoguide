@@ -53,7 +53,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
       tone: "yellow",
     },
     {
-      label: "TIDAK JALAN",
+      label: FINAL_LABEL.TIDAK_JALAN,
       value: statusTotals.TIDAK_JALAN,
       sub: percent(statusTotals.TIDAK_JALAN, statusTotals.total),
       tone: "red",
@@ -124,7 +124,7 @@ export default async function AdminDashboard({ searchParams }: PageProps<"/admin
           </ChartCard>
           <ChartCard
             title="Kota paling berisiko"
-            description="Persentase HOLD dan TIDAK JALAN terhadap total submit."
+            description={`Persentase HOLD dan ${FINAL_LABEL.TIDAK_JALAN} terhadap total submit.`}
           >
             <CityRiskBar data={data.cities} />
           </ChartCard>
