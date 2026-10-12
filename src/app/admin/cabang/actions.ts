@@ -56,20 +56,16 @@ export async function updateBranch(_prev: ActionState, formData: FormData): Prom
   return { success: "Cabang diperbarui." };
 }
 
-export async function toggleBranch(_prev: ActionState, formData: FormData): Promise<ActionState> {
+export async function deleteBranch(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const session = await requireRole("ADMIN");
   const id = String(formData.get("id") ?? "");
   const branch = await prisma.branch.findUnique({ where: { id } });
   if (!branch) return { error: "Cabang tidak ditemukan." };
 
-  await prisma.branch.update({ where: { id }, data: { isActive: !branch.isActive } });
-  await logAudit(session.userId, "branch.toggle", { id, isActive: !branch.isActive });
+  await prisma.branch.delete({ where: { id } });
+  await logAudit(session.userId, "branch.delete", { id, name: branch.name });
   revalidatePath("/admin/cabang");
-  return {
-    success: branch.isActive
-      ? `Cabang ${branch.name} dinonaktifkan.`
-      : `Cabang ${branch.name} diaktifkan.`,
-  };
+  return { success: `Cabang ${branch.name} dihapus.` };
 }
 
 /** Impor massal dari teks "Nama Cabang, Kota" per baris. */

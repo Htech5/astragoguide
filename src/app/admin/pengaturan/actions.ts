@@ -7,26 +7,10 @@ import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
 import { requireRole } from "@/lib/session";
 import { setSetting } from "@/lib/settings";
-import { youtubeEmbedUrl } from "@/lib/youtube";
 
 export interface ActionState {
   error?: string;
   success?: string;
-}
-
-export async function saveVideoUrl(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const session = await requireRole("ADMIN");
-  const raw = String(formData.get("videoUrl") ?? "").trim();
-
-  if (raw && !youtubeEmbedUrl(raw)) {
-    return { error: "URL YouTube tidak valid. Pastikan ID video terdiri dari 11 karakter." };
-  }
-
-  await setSetting("guideVideoUrl", raw);
-  await logAudit(session.userId, "setting.video", { raw });
-  revalidatePath("/admin/pengaturan");
-  revalidatePath("/form");
-  return { success: raw ? "URL video disimpan." : "URL video dikosongkan." };
 }
 
 const ThresholdSchema = z.object({
@@ -130,33 +114,3 @@ export async function resetEmployeePassword(
   return { success: `Password akun ${employee.username} direset.` };
 }
 
-export async function deletePdf(): Promise<ActionState> {
-  const session = await requireRole("ADMIN");
-  await setSetting("guidePdfUrl", "");
-  await setSetting("guidePdfName", "");
-  await logAudit(session.userId, "setting.pdf-delete");
-  revalidatePath("/admin/pengaturan");
-  revalidatePath("/form");
-  return { success: "File panduan dihapus dari form." };
-}
-
-const PdfSchema = z.object({
-  url: z.string().url().startsWith("https://"),
-  name: z.string().trim().min(1).max(200),
-});
-
-export async function savePdfUrl(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const session = await requireRole("ADMIN");
-  const parsed = PdfSchema.safeParse({
-    url: formData.get("url"),
-    name: formData.get("name"),
-  });
-  if (!parsed.success) return { error: "URL file panduan tidak valid." };
-
-  await setSetting("guidePdfUrl", parsed.data.url);
-  await setSetting("guidePdfName", parsed.data.name);
-  await logAudit(session.userId, "setting.pdf-upload", parsed.data);
-  revalidatePath("/admin/pengaturan");
-  revalidatePath("/form");
-  return { success: "File panduan diperbarui." };
-}

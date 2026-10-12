@@ -4,6 +4,6 @@ export const BRAND = {
   organization: "Astra",
   /** Ganti file ini dengan logo Anda, tidak perlu mengubah kode. */
   logoPath: "/logo.png",
-  logoWidth: 243,
-  logoHeight: 53,
+  logoWidth: 169,
+  logoHeight: 188,
 } as const;

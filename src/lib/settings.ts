@@ -27,16 +27,9 @@ export const TempThresholdSchema = z.object({
 });
 
 export interface AppSettings {
-  guideVideoUrl: string;
-  guidePdfUrl: string;
-  guidePdfName: string;
   vrc: VrcThresholds;
   fit: FitThresholds;
   temp: TempThresholds;
-}
-
-function asString(value: unknown): string {
-  return typeof value === "string" ? value : "";
 }
 
 export async function getSettings(): Promise<AppSettings> {
@@ -48,9 +41,6 @@ export async function getSettings(): Promise<AppSettings> {
   const temp = TempThresholdSchema.safeParse(map.get("tempThresholds"));
 
   return {
-    guideVideoUrl: asString(map.get("guideVideoUrl")),
-    guidePdfUrl: asString(map.get("guidePdfUrl")),
-    guidePdfName: asString(map.get("guidePdfName")),
     vrc: vrc.success ? vrc.data : DEFAULT_VRC_THRESHOLDS,
     fit: fit.success ? fit.data : DEFAULT_FIT_THRESHOLDS,
     temp: temp.success ? temp.data : DEFAULT_TEMP_THRESHOLDS,

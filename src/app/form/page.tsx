@@ -3,7 +3,6 @@ import { AppHeader } from "@/components/app-header";
 import { prisma } from "@/lib/db";
 import { getSession } from "@/lib/session";
 import { getSettings } from "@/lib/settings";
-import { youtubeEmbedUrl } from "@/lib/youtube";
 import { FormWizard } from "./form-wizard";
 import { GuideSection } from "./guide-section";
 
@@ -41,11 +40,7 @@ export default async function FormPage() {
       <AppHeader username={session.username} subtitle="Siap Jalan Check" />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 pb-16 sm:px-6 sm:py-8">
         <div className="flex flex-col gap-5 sm:gap-6">
-          <GuideSection
-            embedUrl={youtubeEmbedUrl(settings.guideVideoUrl)}
-            pdfUrl={settings.guidePdfUrl}
-            pdfName={settings.guidePdfName}
-          />
+          <GuideSection />
           <FormWizard
             questions={questions}
             branches={branches}

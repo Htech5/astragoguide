@@ -1,6 +1,6 @@
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { prisma } from "@/lib/db";
-import { createBranch, importBranches, toggleBranch, updateBranch } from "./actions";
+import { createBranch, deleteBranch, importBranches, updateBranch } from "./actions";
 
 export const metadata = { title: "Manajemen Cabang" };
 
@@ -17,7 +17,7 @@ export default async function BranchPage() {
       <div>
         <h1 className="display-2">Cabang</h1>
         <p className="text-sm ink-muted">
-          Cabang yang sudah memiliki submission tidak dihapus, cukup dinonaktifkan.
+          Menghapus cabang tidak menghapus submission yang sudah tercatat.
         </p>
       </div>
 
@@ -96,23 +96,10 @@ export default async function BranchPage() {
                 </ActionForm>
 
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <span className="flex items-center gap-2 text-xs ink-muted">
-                    <span
-                      className={`px-2 py-0.5 font-mono text-[10px] tracking-wider uppercase ${
-                        branch.isActive
-                          ? "bg-[color:var(--color-ok-bg)] text-[color:var(--color-ok)]"
-                          : "bg-[color:var(--surface-sunken)] ink-muted"
-                      }`}
-                    >
-                      {branch.isActive ? "Aktif" : "Nonaktif"}
-                    </span>
-                    {branch._count.submissions} submission
-                  </span>
-                  <ActionForm action={toggleBranch}>
+                  <span className="text-xs ink-muted">{branch._count.submissions} submission</span>
+                  <ActionForm action={deleteBranch}>
                     <input type="hidden" name="id" value={branch.id} />
-                    <SubmitButton variant={branch.isActive ? "danger" : "secondary"}>
-                      {branch.isActive ? "Nonaktifkan" : "Aktifkan"}
-                    </SubmitButton>
+                    <SubmitButton variant="danger">Hapus</SubmitButton>
                   </ActionForm>
                 </div>
               </li>

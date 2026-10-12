@@ -1,16 +1,12 @@
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { prisma } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
-import { youtubeEmbedUrl } from "@/lib/youtube";
 import {
   changeAdminPassword,
-  deletePdf,
   resetEmployeePassword,
   saveThresholds,
-  saveVideoUrl,
 } from "./actions";
 import { PasswordField } from "@/components/password-field";
-import { PdfUpload } from "./pdf-upload";
 
 export const metadata = { title: "Pengaturan" };
 
@@ -26,8 +22,6 @@ export default async function SettingsPage() {
     }),
   ]);
 
-  const embed = youtubeEmbedUrl(settings.guideVideoUrl);
-
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -36,54 +30,6 @@ export default async function SettingsPage() {
           Semua perubahan dicatat beserta nama admin dan waktunya.
         </p>
       </div>
-
-      <section className="panel p-4">
-        <h2 className="label-caps mb-3">Video panduan</h2>
-        <ActionForm action={saveVideoUrl} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5 label-caps">
-            URL YouTube (format watch, youtu.be, atau embed)
-            <input
-              name="videoUrl"
-              defaultValue={settings.guideVideoUrl}
-              placeholder="https://www.youtube.com/watch?v=..."
-              className={INPUT}
-            />
-          </label>
-          <SubmitButton className="self-start">Simpan video</SubmitButton>
-        </ActionForm>
-
-        {embed && (
-          <div className="mt-4 aspect-video w-full max-w-xl overflow-hidden ">
-            <iframe
-              src={embed}
-              title="Pratinjau video panduan"
-              loading="lazy"
-              allowFullScreen
-              className="h-full w-full border-0"
-            />
-          </div>
-        )}
-      </section>
-
-      <section className="panel p-4">
-        <h2 className="label-caps mb-3">File panduan (PDF)</h2>
-        <PdfUpload currentName={settings.guidePdfName} />
-        {settings.guidePdfUrl && (
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <a
-              href={settings.guidePdfUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-semibold text-[color:var(--color-astra-500)] underline"
-            >
-              Buka file saat ini
-            </a>
-            <ActionForm action={deletePdf}>
-              <SubmitButton variant="danger">Hapus file</SubmitButton>
-            </ActionForm>
-          </div>
-        )}
-      </section>
 
       <section className="panel p-4">
         <h2 className="label-caps mb-3">Ambang status</h2>
