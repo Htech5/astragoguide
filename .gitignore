@@ -30,9 +30,8 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: semuanya diabaikan, termasuk .env.example
 .env*
-!.env.example
 
 # vercel
 .vercel
@@ -47,7 +46,8 @@ next-env.d.ts
 .playwright-mcp
 
 # perkakas editor dan agen, bukan bagian aplikasi
-.agents/
-.claude/
-.windsurf/
+.agents
+.claude
+.cursor
+.windsurf
 skills-lock.json
