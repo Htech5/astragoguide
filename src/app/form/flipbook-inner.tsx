@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { Spinner } from "@/components/spinner";
 import HTMLFlipBookImpl from "react-pageflip";
@@ -62,22 +62,25 @@ const PRELOAD_INTERVAL_MS = 120;
 // it triggers) untouched by every flip.
 const WindowContext = createContext({ page: 0, readyUpTo: 0 });
 
-// Document's own `loading` only covers reading the PDF's page count, which
-// needs a small fetch — fast, and done by the time this ever shows for long.
-// The actual slow part on a real network is each page's own canvas render
-// (its own separate fetch), which had no feedback of its own: the book area
-// just sat empty, then content popped in with no visible progress at all.
-const pageLoadingFallback = (
-  <div className="flex h-full w-full items-center justify-center">
-    <Spinner label="Memuat halaman…" className="size-5" />
-  </div>
-);
-
-function PdfPageSlot({ index, renderWidth }: { index: number; renderWidth: number }) {
+function PdfPageSlot({
+  index,
+  renderWidth,
+  onRendered,
+}: {
+  index: number;
+  renderWidth: number;
+  onRendered?: () => void;
+}) {
   const { page, readyUpTo } = useContext(WindowContext);
   const inWindow = index <= readyUpTo || Math.abs(index - page) <= RENDER_RADIUS;
   return inWindow ? (
-    <Page pageNumber={index + 1} width={renderWidth} loading={pageLoadingFallback} />
+    <Page
+      pageNumber={index + 1}
+      width={renderWidth}
+      loading={null}
+      onRenderSuccess={onRendered}
+      onRenderError={onRendered}
+    />
   ) : null;
 }
 
@@ -98,17 +101,38 @@ export function Flipbook() {
   // never goes back down — each page mounts at most once, so this never
   // re-triggers the mount/unmount thrashing above.
   const [readyUpTo, setReadyUpTo] = useState(RENDER_RADIUS);
+  // Loading the guide has three separate phases — the JS chunk, the PDF's
+  // page count, then the cover's own canvas render — and giving each its own
+  // indicator meant visible hand-offs between them (appear, blink, appear).
+  // One overlay covers all three instead: it stays up until the cover is
+  // actually painted, with the book held invisible (not display:none, which
+  // would stop page-flip from measuring) underneath until then.
+  const [coverPainted, setCoverPainted] = useState(false);
+  const markCoverPainted = useCallback(() => setCoverPainted(true), []);
 
   const syncLayout = (e: InitEvent) => {
     const rect = e.object.getBoundsRect();
-    setHeight(rect.height);
-    setRenderWidth(Math.round(rect.pageWidth));
+    // page-flip derives these from its own element's measured box, which can
+    // still be 0 if it measures before its inline min-height lands. Taking a
+    // 0 here would collapse the container permanently, so keep the defaults
+    // until a real measurement shows up (a later onUpdate always brings one).
+    if (rect.height > 0) setHeight(rect.height);
+    if (rect.pageWidth > 0) setRenderWidth(Math.round(rect.pageWidth));
   };
 
   useEffect(() => {
     const id = setTimeout(() => setWindowPage(page), 200);
     return () => clearTimeout(id);
   }, [page]);
+
+  // Safety net: if the cover never reports back (a render that errors in a way
+  // react-pdf swallows, say), reveal the book anyway rather than sit behind a
+  // spinner forever.
+  useEffect(() => {
+    if (numPages === 0 || coverPainted) return;
+    const id = setTimeout(() => setCoverPainted(true), 2500);
+    return () => clearTimeout(id);
+  }, [numPages, coverPainted]);
 
   useEffect(() => {
     if (numPages === 0 || readyUpTo >= numPages - 1) return;
@@ -129,10 +153,14 @@ export function Flipbook() {
           className="overflow-hidden bg-white"
           style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT }}
         >
-          <PdfPageSlot index={i} renderWidth={renderWidth} />
+          <PdfPageSlot
+            index={i}
+            renderWidth={renderWidth}
+            onRendered={i === 0 ? markCoverPainted : undefined}
+          />
         </div>
       )),
-    [numPages, renderWidth],
+    [numPages, renderWidth, markCoverPainted],
   );
 
   if (error) {
@@ -140,68 +168,74 @@ export function Flipbook() {
   }
 
   return (
-    <Document
-      file={PDF_URL}
-      onLoadSuccess={({ numPages }) => setNumPages(numPages)}
-      onLoadError={() => setError(true)}
-      loading={
-        <div className="flex justify-center p-6">
+    <div className="relative mx-auto w-full overflow-hidden" style={{ height }}>
+      {!coverPainted && (
+        <div className="absolute inset-0 z-40 flex items-center justify-center">
           <Spinner label="Memuat panduan…" className="size-6" />
         </div>
-      }
-    >
-      {numPages > 0 && (
-        <div
-          className="relative mx-auto w-full overflow-hidden bg-[color:var(--surface-sunken)]"
-          style={{ height }}
+      )}
+
+      <div className={coverPainted ? "" : "invisible"}>
+        <Document
+          file={PDF_URL}
+          onLoadSuccess={({ numPages }) => setNumPages(numPages)}
+          onLoadError={() => setError(true)}
+          loading={null}
         >
-          {/* On the cover (page 0), two-page mode leaves the left "verso" slot
-              blank (the cover is a single hard page, physically on the right).
-              Sits behind the library's own items in DOM/stacking order, so it
-              only shows through where the book itself draws nothing — and
-              reappears if the user flips back to the cover. */}
-          {page === 0 && (
-            <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 items-center justify-center sm:flex">
-              <p className="flex animate-pulse items-center gap-2 rounded-full border border-[color:var(--line)] bg-white px-4 py-2 text-sm font-medium text-[color:var(--ink)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.15)]">
-                Klik buku untuk membuka
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  className="size-4 shrink-0 text-[color:var(--color-astra-500)]"
+          {numPages > 0 && (
+            <div
+              className="relative mx-auto w-full overflow-hidden bg-[color:var(--surface-sunken)]"
+              style={{ height }}
+            >
+              {/* On the cover (page 0), two-page mode leaves the left "verso"
+                  slot blank (the cover is a single hard page, physically on the
+                  right). Sits behind the library's own items in DOM/stacking
+                  order, so it only shows through where the book itself draws
+                  nothing — and reappears if the user flips back to the cover. */}
+              {page === 0 && (
+                <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 items-center justify-center sm:flex">
+                  <p className="flex animate-pulse items-center gap-2 rounded-full border border-[color:var(--line)] bg-white px-4 py-2 text-sm font-medium text-[color:var(--ink)] shadow-[0_8px_24px_-8px_rgba(0,0,0,0.15)]">
+                    Klik buku untuk membuka
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      className="size-4 shrink-0 text-[color:var(--color-astra-500)]"
+                    >
+                      <path
+                        d="M9 5l7 7-7 7"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </p>
+                </div>
+              )}
+
+              <WindowContext.Provider value={{ page: windowPage, readyUpTo }}>
+                <HTMLFlipBook
+                  width={PAGE_WIDTH}
+                  height={PAGE_HEIGHT}
+                  size="stretch"
+                  minWidth={MIN_WIDTH}
+                  maxWidth={MAX_WIDTH}
+                  minHeight={MIN_HEIGHT}
+                  maxHeight={MAX_HEIGHT}
+                  showCover
+                  className="mx-auto"
+                  onInit={syncLayout}
+                  onUpdate={syncLayout}
+                  onFlip={(e: FlipEvent) => setPage(e.data)}
                 >
-                  <path
-                    d="M9 5l7 7-7 7"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </p>
+                  {pages}
+                </HTMLFlipBook>
+              </WindowContext.Provider>
             </div>
           )}
-
-          <WindowContext.Provider value={{ page: windowPage, readyUpTo }}>
-            <HTMLFlipBook
-              width={PAGE_WIDTH}
-              height={PAGE_HEIGHT}
-              size="stretch"
-              minWidth={MIN_WIDTH}
-              maxWidth={MAX_WIDTH}
-              minHeight={MIN_HEIGHT}
-              maxHeight={MAX_HEIGHT}
-              showCover
-              className="mx-auto"
-              onInit={syncLayout}
-              onUpdate={syncLayout}
-              onFlip={(e: FlipEvent) => setPage(e.data)}
-            >
-              {pages}
-            </HTMLFlipBook>
-          </WindowContext.Provider>
-        </div>
-      )}
-    </Document>
+        </Document>
+      </div>
+    </div>
   );
 }
