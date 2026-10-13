@@ -43,11 +43,14 @@ interface FlipEvent {
   data: number;
 }
 
-// Rendering every page as a live PDF canvas up front overloads the compositor
-// once a guide runs to dozens of pages (page-flip only ever shows 1-2 at a
-// time anyway) — only pages within this many of the current one get a real
-// canvas; the rest stay empty placeholders until flipped near.
+// Rendering every page as a live PDF canvas all at once overloads the
+// compositor once a guide runs to dozens of pages — but rendering them one at
+// a time in the background, never un-rendering what's already done, gets
+// everything ready without that spike. RENDER_RADIUS still renders around
+// wherever the reader currently is immediately, in case they jump ahead of
+// the background pass; PRELOAD_INTERVAL_MS paces the background pass itself.
 const RENDER_RADIUS = 3;
+const PRELOAD_INTERVAL_MS = 120;
 
 // react-pageflip watches `children` BY REFERENCE and destroys + rebuilds its
 // whole internal DOM whenever that reference changes — which raced react-pdf
@@ -57,11 +60,11 @@ const RENDER_RADIUS = 3;
 // have a canvas must NOT change the `pages` array itself — it's read fresh
 // from context inside each slot instead, leaving the array (and the reinit
 // it triggers) untouched by every flip.
-const CurrentPageContext = createContext(0);
+const WindowContext = createContext({ page: 0, readyUpTo: 0 });
 
 function PdfPageSlot({ index, renderWidth }: { index: number; renderWidth: number }) {
-  const page = useContext(CurrentPageContext);
-  const inWindow = Math.abs(index - page) <= RENDER_RADIUS;
+  const { page, readyUpTo } = useContext(WindowContext);
+  const inWindow = index <= readyUpTo || Math.abs(index - page) <= RENDER_RADIUS;
   return inWindow ? <Page pageNumber={index + 1} width={renderWidth} /> : null;
 }
 
@@ -78,6 +81,10 @@ export function Flipbook() {
   // a canvas permanently stuck `visibility: hidden` — a page that's there
   // but never shows. Only commit to the window once flipping has paused.
   const [windowPage, setWindowPage] = useState(0);
+  // Climbs from 0 to numPages-1, one page every PRELOAD_INTERVAL_MS, and
+  // never goes back down — each page mounts at most once, so this never
+  // re-triggers the mount/unmount thrashing above.
+  const [readyUpTo, setReadyUpTo] = useState(RENDER_RADIUS);
 
   const syncLayout = (e: InitEvent) => {
     const rect = e.object.getBoundsRect();
@@ -89,6 +96,12 @@ export function Flipbook() {
     const id = setTimeout(() => setWindowPage(page), 200);
     return () => clearTimeout(id);
   }, [page]);
+
+  useEffect(() => {
+    if (numPages === 0 || readyUpTo >= numPages - 1) return;
+    const id = setTimeout(() => setReadyUpTo((n) => Math.min(n + 1, numPages - 1)), PRELOAD_INTERVAL_MS);
+    return () => clearTimeout(id);
+  }, [numPages, readyUpTo]);
 
   // Memoized on page count/size ONLY — never on `page` — so the array
   // react-pageflip watches stays referentially stable across every flip.
@@ -156,7 +169,7 @@ export function Flipbook() {
             </div>
           )}
 
-          <CurrentPageContext.Provider value={windowPage}>
+          <WindowContext.Provider value={{ page: windowPage, readyUpTo }}>
             <HTMLFlipBook
               width={PAGE_WIDTH}
               height={PAGE_HEIGHT}
@@ -173,7 +186,7 @@ export function Flipbook() {
             >
               {pages}
             </HTMLFlipBook>
-          </CurrentPageContext.Provider>
+          </WindowContext.Provider>
         </div>
       )}
     </Document>
