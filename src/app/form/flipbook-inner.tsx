@@ -62,10 +62,23 @@ const PRELOAD_INTERVAL_MS = 120;
 // it triggers) untouched by every flip.
 const WindowContext = createContext({ page: 0, readyUpTo: 0 });
 
+// Document's own `loading` only covers reading the PDF's page count, which
+// needs a small fetch — fast, and done by the time this ever shows for long.
+// The actual slow part on a real network is each page's own canvas render
+// (its own separate fetch), which had no feedback of its own: the book area
+// just sat empty, then content popped in with no visible progress at all.
+const pageLoadingFallback = (
+  <div className="flex h-full w-full items-center justify-center">
+    <Spinner label="Memuat halaman…" className="size-5" />
+  </div>
+);
+
 function PdfPageSlot({ index, renderWidth }: { index: number; renderWidth: number }) {
   const { page, readyUpTo } = useContext(WindowContext);
   const inWindow = index <= readyUpTo || Math.abs(index - page) <= RENDER_RADIUS;
-  return inWindow ? <Page pageNumber={index + 1} width={renderWidth} /> : null;
+  return inWindow ? (
+    <Page pageNumber={index + 1} width={renderWidth} loading={pageLoadingFallback} />
+  ) : null;
 }
 
 export function Flipbook() {
