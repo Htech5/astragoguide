@@ -40,6 +40,16 @@ export const EXPORT_HEADERS = [
 
 const MAX_ROWS = 5000;
 
+/**
+ * `nama`/`jabatan` ditulis bebas oleh karyawan di form submit. Excel dan
+ * sejenisnya menjalankan sel yang diawali =, +, -, @, tab, atau CR sebagai
+ * formula (CSV/formula injection) begitu admin membuka file ekspor — awali
+ * dengan kutip satu agar dibaca sebagai teks, bukan dieksekusi.
+ */
+function neutralizeFormula(value: string): string {
+  return /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+}
+
 export async function getExportRows(filters: AdminFilters): Promise<ExportRow[]> {
   const rows = await prisma.submission.findMany({
     where: buildWhere(filters),
@@ -48,8 +58,8 @@ export async function getExportRows(filters: AdminFilters): Promise<ExportRow[]>
   });
 
   return rows.map((r) => ({
-    nama: r.name,
-    jabatan: r.position,
+    nama: neutralizeFormula(r.name),
+    jabatan: neutralizeFormula(r.position),
     cabang: r.branchNameSnapshot,
     kota: r.citySnapshot,
     kendaraan: r.vehicleType === "MOTOR" ? "Sepeda Motor" : "Mobil",

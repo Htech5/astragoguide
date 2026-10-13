@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import { Spinner } from "@/components/spinner";
 import HTMLFlipBookImpl from "react-pageflip";
@@ -45,9 +45,25 @@ interface FlipEvent {
 
 // Rendering every page as a live PDF canvas up front overloads the compositor
 // once a guide runs to dozens of pages (page-flip only ever shows 1-2 at a
-// time anyway) — only the pages near the current one get a real canvas; the
-// rest stay empty placeholders until flipped near.
-const RENDER_WINDOW = 6;
+// time anyway) — only pages within this many of the current one get a real
+// canvas; the rest stay empty placeholders until flipped near.
+const RENDER_RADIUS = 3;
+
+// react-pageflip watches `children` BY REFERENCE and destroys + rebuilds its
+// whole internal DOM whenever that reference changes — which raced react-pdf
+// mid-render (caught it leaving a fully-sized canvas stuck `visibility:
+// hidden`, i.e. a page that's "there" but never shows) and separately hung
+// the tab mid-flip-animation in earlier testing. So which pages currently
+// have a canvas must NOT change the `pages` array itself — it's read fresh
+// from context inside each slot instead, leaving the array (and the reinit
+// it triggers) untouched by every flip.
+const CurrentPageContext = createContext(0);
+
+function PdfPageSlot({ index, renderWidth }: { index: number; renderWidth: number }) {
+  const page = useContext(CurrentPageContext);
+  const inWindow = Math.abs(index - page) <= RENDER_RADIUS;
+  return inWindow ? <Page pageNumber={index + 1} width={renderWidth} /> : null;
+}
 
 export function Flipbook() {
   const [numPages, setNumPages] = useState(0);
@@ -55,6 +71,13 @@ export function Flipbook() {
   const [height, setHeight] = useState(PAGE_HEIGHT);
   const [renderWidth, setRenderWidth] = useState(PAGE_WIDTH);
   const [page, setPage] = useState(0);
+  // Flipping fast (tapping repeatedly, or a held swipe) changes `page` once
+  // per page turned. If the render window followed it instantly, pages at
+  // the edge of the window would mount/unmount/remount within milliseconds,
+  // which was thrashing pdf.js's single render queue badly enough to leave
+  // a canvas permanently stuck `visibility: hidden` — a page that's there
+  // but never shows. Only commit to the window once flipping has paused.
+  const [windowPage, setWindowPage] = useState(0);
 
   const syncLayout = (e: InitEvent) => {
     const rect = e.object.getBoundsRect();
@@ -62,34 +85,28 @@ export function Flipbook() {
     setRenderWidth(Math.round(rect.pageWidth));
   };
 
-  // react-pageflip watches `children` BY REFERENCE and reinitializes the
-  // whole book (even mid-flip-animation) whenever that reference changes.
-  // An inline Array.from(...) is a new array every render, so an unrelated
-  // state update elsewhere (e.g. `opened` on flip) was forcing a reinit
-  // right as a flip was animating and hanging the tab. Memoized so only a
-  // real page-count or size change produces a new array.
-  // Snapped to fixed buckets (not slid to follow `page` every flip) so the
-  // window — and the react-pageflip reinit it triggers — only changes once
-  // every RENDER_WINDOW pages instead of on every single flip.
-  const windowStart = Math.max(
-    0,
-    Math.min(Math.floor(page / RENDER_WINDOW) * RENDER_WINDOW, numPages - RENDER_WINDOW),
-  );
+  useEffect(() => {
+    const id = setTimeout(() => setWindowPage(page), 200);
+    return () => clearTimeout(id);
+  }, [page]);
+
+  // Memoized on page count/size ONLY — never on `page` — so the array
+  // react-pageflip watches stays referentially stable across every flip.
+  // Each div must stay a plain host element: react-pageflip clones it and
+  // attaches its own ref directly, which silently breaks on a custom
+  // component (refs don't forward without forwardRef).
   const pages = useMemo(
     () =>
-      Array.from({ length: numPages }, (_, i) => {
-        const inWindow = i >= windowStart && i < windowStart + RENDER_WINDOW;
-        return (
-          <div
-            key={i}
-            className="overflow-hidden bg-white"
-            style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT }}
-          >
-            {inWindow && <Page pageNumber={i + 1} width={renderWidth} />}
-          </div>
-        );
-      }),
-    [numPages, renderWidth, windowStart],
+      Array.from({ length: numPages }, (_, i) => (
+        <div
+          key={i}
+          className="overflow-hidden bg-white"
+          style={{ width: PAGE_WIDTH, height: PAGE_HEIGHT }}
+        >
+          <PdfPageSlot index={i} renderWidth={renderWidth} />
+        </div>
+      )),
+    [numPages, renderWidth],
   );
 
   if (error) {
@@ -139,22 +156,24 @@ export function Flipbook() {
             </div>
           )}
 
-          <HTMLFlipBook
-            width={PAGE_WIDTH}
-            height={PAGE_HEIGHT}
-            size="stretch"
-            minWidth={MIN_WIDTH}
-            maxWidth={MAX_WIDTH}
-            minHeight={MIN_HEIGHT}
-            maxHeight={MAX_HEIGHT}
-            showCover
-            className="mx-auto"
-            onInit={syncLayout}
-            onUpdate={syncLayout}
-            onFlip={(e: FlipEvent) => setPage(e.data)}
-          >
-            {pages}
-          </HTMLFlipBook>
+          <CurrentPageContext.Provider value={windowPage}>
+            <HTMLFlipBook
+              width={PAGE_WIDTH}
+              height={PAGE_HEIGHT}
+              size="stretch"
+              minWidth={MIN_WIDTH}
+              maxWidth={MAX_WIDTH}
+              minHeight={MIN_HEIGHT}
+              maxHeight={MAX_HEIGHT}
+              showCover
+              className="mx-auto"
+              onInit={syncLayout}
+              onUpdate={syncLayout}
+              onFlip={(e: FlipEvent) => setPage(e.data)}
+            >
+              {pages}
+            </HTMLFlipBook>
+          </CurrentPageContext.Provider>
         </div>
       )}
     </Document>
