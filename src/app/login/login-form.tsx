@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { PasswordField } from "@/components/password-field";
+import { Spinner } from "@/components/spinner";
 import { login, type LoginState } from "./actions";
 
 function SubmitButton({ disabled }: { disabled: boolean }) {
@@ -13,7 +14,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
       disabled={pending || disabled}
       className="btn-base btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
     >
-      {pending ? "Memeriksa…" : "Masuk"}
+      {pending ? <Spinner label="Memeriksa…" /> : "Masuk"}
     </button>
   );
 }

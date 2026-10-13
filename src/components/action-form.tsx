@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { Spinner } from "./spinner";
 
 export interface ActionState {
   error?: string;
@@ -31,7 +32,7 @@ export function SubmitButton({
       disabled={pending}
       className={`btn-base ${tone} px-3.5 py-2 text-[13px] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
     >
-      {pending ? "Memproses…" : children}
+      {pending ? <Spinner label="Memproses…" /> : children}
     </button>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BranchCombobox, branchLabel } from "@/components/branch-combobox";
+import { Spinner } from "@/components/spinner";
 import {
   parseTemperature,
   temperatureNote,
@@ -380,7 +381,7 @@ export function FormWizard({ questions, branches, tempThresholds, preview = fals
             disabled={submitting}
             className="btn-base btn-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? "Mengirim…" : "Kirim pemeriksaan"}
+            {submitting ? <Spinner label="Mengirim…" /> : "Kirim pemeriksaan"}
           </button>
         )}
       </div>

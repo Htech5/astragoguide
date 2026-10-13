@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
+import { Spinner } from "@/components/spinner";
 import HTMLFlipBookImpl from "react-pageflip";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
@@ -100,7 +101,11 @@ export function Flipbook() {
       file={PDF_URL}
       onLoadSuccess={({ numPages }) => setNumPages(numPages)}
       onLoadError={() => setError(true)}
-      loading={<p className="p-6 text-sm ink-muted">Memuat panduan…</p>}
+      loading={
+        <div className="flex justify-center p-6">
+          <Spinner label="Memuat panduan…" className="size-6" />
+        </div>
+      }
     >
       {numPages > 0 && (
         <div
