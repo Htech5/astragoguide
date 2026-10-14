@@ -55,3 +55,7 @@ skills-lock.json
 # panduan (sumber + hasil build PDF), bukan bagian aplikasi
 /panduan-src
 /Panduan-Penggunaan-Website-Siap-Jalan-Check.pdf
+
+# dokumen MOU (sumber + hasil build PDF), bukan bagian aplikasi
+/mou-src
+/MOU-Penyerahan-dan-Penghapusan-Program-Siap-Jalan-Check.pdf
