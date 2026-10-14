@@ -21,7 +21,7 @@ export interface ExportRow {
 }
 
 export const EXPORT_HEADERS = [
-  "Nama",
+  "NPK",
   "Jabatan",
   "Cabang",
   "Kota",

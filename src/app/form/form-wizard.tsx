@@ -149,7 +149,7 @@ export function FormWizard({ questions, branches, tempThresholds, preview = fals
     const next: Record<string, string> = {};
 
     if (index === 0) {
-      if (!draft.name.trim()) next.name = "Nama wajib diisi.";
+      if (!draft.name.trim()) next.name = "NPK wajib diisi.";
       if (!draft.position.trim()) next.position = "Posisi atau jabatan wajib diisi.";
       if (!draft.branchId) next.branchId = "Pilih cabang dari daftar.";
       if (!draft.vehicleType) next.vehicleType = "Pilih jenis kendaraan.";
@@ -410,7 +410,7 @@ function IdentityStep({
 }) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-      <Field label="Nama" error={errors.name} htmlFor="name">
+      <Field label="NPK" error={errors.name} htmlFor="name">
         <input
           id="name"
           data-field="name"
@@ -418,7 +418,7 @@ function IdentityStep({
           maxLength={100}
           onChange={(e) => onChange({ name: e.target.value })}
           className="field"
-          autoComplete="name"
+          autoComplete="off"
         />
       </Field>
 
@@ -767,7 +767,7 @@ function SummaryStep({
   return (
     <div className="flex flex-col gap-6">
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-md)] border border-[color:var(--line)] bg-[color:var(--line)] sm:grid-cols-4">
-        <SummaryCell label="Nama" value={draft.name} />
+        <SummaryCell label="NPK" value={draft.name} />
         <SummaryCell label="Jabatan" value={draft.position} />
         <SummaryCell label="Cabang" value={draft.branchLabel} />
         <SummaryCell

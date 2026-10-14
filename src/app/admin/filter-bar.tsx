@@ -162,7 +162,7 @@ export function FilterBar({ cities, branches, withSearch = false, basePath }: Pr
               }}
               className="label-caps flex flex-col gap-1.5"
             >
-              <label htmlFor="cari">Cari nama atau jabatan</label>
+              <label htmlFor="cari">Cari NPK atau jabatan</label>
               <div className="flex gap-2">
                 <input
                   id="cari"

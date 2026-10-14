@@ -77,7 +77,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/admi
             <table className="w-full min-w-[900px] text-sm">
               <thead>
                 <tr className="border-b border-[color:var(--line)] text-left label-caps">
-                  <th className="py-2 pr-3">Nama</th>
+                  <th className="py-2 pr-3">NPK</th>
                   <th className="py-2 pr-3">Jabatan</th>
                   <th className="py-2 pr-3">Cabang / Kota</th>
                   <th className="py-2 pr-3">Kendaraan</th>

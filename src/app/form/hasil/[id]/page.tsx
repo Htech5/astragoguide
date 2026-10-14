@@ -109,7 +109,7 @@ export default async function ResultPage({ params }: PageProps<"/form/hasil/[id]
               Identitas
             </h2>
             <dl className="grid grid-cols-2 gap-px bg-[color:var(--line)] lg:grid-cols-3">
-              <Cell label="Nama" value={submission.name} />
+              <Cell label="NPK" value={submission.name} />
               <Cell label="Posisi / Jabatan" value={submission.position} />
               <Cell
                 label="Cabang"

@@ -126,7 +126,7 @@ export function PrintReport({ submission, answers, settings }: Props) {
       <section className="pd-abstract">
         <p className="pd-abstract-title">Ringkasan</p>
         <p>
-          Pemeriksaan atas nama <strong>{submission.name}</strong> ({submission.position}) dari{" "}
+          Pemeriksaan atas NPK <strong>{submission.name}</strong> ({submission.position}) dari{" "}
           {submission.branchNameSnapshot}, {submission.citySnapshot}, memakai kendaraan{" "}
           {vehicleWord}, menghasilkan keputusan{" "}
           <strong>{FINAL_LABEL[submission.finalStatus]}</strong>.{" "}
@@ -147,7 +147,7 @@ export function PrintReport({ submission, answers, settings }: Props) {
         <table className="pd-table pd-table-kv">
           <tbody>
             <tr>
-              <th>Nama karyawan</th>
+              <th>NPK karyawan</th>
               <td>{submission.name}</td>
             </tr>
             <tr>
