@@ -8,7 +8,14 @@ function createClient() {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL belum diatur.");
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: normalizeSslMode(connectionString) }),
+    adapter: new PrismaPg({
+      connectionString: normalizeSslMode(connectionString),
+      // ponytail: pool per-instance. Knob PG_POOL_MAX bila Neon pooler sanggup lebih.
+      // Antre request saat beban puncak, jangan gagal mendadak (default pg: tunggu selamanya → hang sampai fungsi timeout).
+      max: Number(process.env.PG_POOL_MAX) || 10,
+      connectionTimeoutMillis: 15_000,
+      idleTimeoutMillis: 30_000,
+    }),
   });
 }
 
