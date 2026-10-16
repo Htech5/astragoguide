@@ -4,14 +4,17 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { issueDeviceId, readDeviceId } from "@/lib/device-id";
+import { FREE_ATTEMPTS, IP_BURST_LIMIT } from "@/lib/lockout";
+import { verifyPassword } from "@/lib/password";
 import {
   clearFailures,
   formatWait,
+  getBurstStatus,
   getLockStatus,
   pruneAttempts,
   recordFailure,
 } from "@/lib/rate-limit";
-import { verifyPassword } from "@/lib/password";
 import { setSessionCookie } from "@/lib/session";
 
 const LoginSchema = z.object({
@@ -44,7 +47,28 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
 
   const { username, password, remember } = parsed.data;
   const ip = await clientIp();
-  const key = `${ip}|${username.toLowerCase()}`;
+
+  // Lockout dihitung per perangkat, bukan per IP. Satu kantor berbagi satu IP NAT
+  // dan satu akun bersama, jadi kunci per IP mengunci seluruh ruangan sekaligus.
+  //
+  // Cookie perangkat ditandatangani. Yang datang tanpa cookie sah diperlakukan
+  // ketat: kuncinya IP, dengan kurva berlipat yang sama seperti sebelumnya.
+  // Penyerang yang membuang cookie tiap permintaan selalu jatuh ke jalur ketat ini
+  // dan terkunci setelah 3 kegagalan, jadi dia tidak bisa memanen cookie sah.
+  const existingDevice = await readDeviceId();
+  const device = existingDevice ?? (await issueDeviceId());
+  const scope = existingDevice ? `dev:${device}` : `ip:${ip}`;
+  const key = `${scope}|${username.toLowerCase()}`;
+  // Pagar luar menutup celah terakhir: penyerang dengan banyak cookie sah.
+  const burstKey = `burst:${ip}`;
+
+  const burst = await getBurstStatus(burstKey, IP_BURST_LIMIT);
+  if (burst.locked) {
+    return {
+      error: `Terlalu banyak percobaan gagal dari jaringan ini. Coba lagi dalam ${formatWait(burst.remainingSeconds)}.`,
+      lockedUntilSeconds: burst.remainingSeconds,
+    };
+  }
 
   const lock = await getLockStatus(key);
   if (lock.locked) {
@@ -58,7 +82,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const check = user ? await verifyPassword(password, user.passwordHash) : { ok: false };
 
   if (!user || !check.ok) {
-    await recordFailure(key);
+    await Promise.all([recordFailure(key), recordFailure(burstKey)]);
     const next = await getLockStatus(key);
     if (next.locked) {
       return {
@@ -66,7 +90,7 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
         lockedUntilSeconds: next.remainingSeconds,
       };
     }
-    const left = 3 - next.failures;
+    const left = FREE_ATTEMPTS - next.failures;
     return {
       error: `Username atau password salah.${left > 0 ? ` Sisa ${left} percobaan sebelum dikunci.` : ""}`,
     };
@@ -80,6 +104,8 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     });
   }
 
+  // Pagar luar tidak dibersihkan: kalau tidak, satu login berhasil akan mereset
+  // hitungan serangan untuk seluruh IP.
   await clearFailures(key);
   void pruneAttempts().catch(() => undefined);
 

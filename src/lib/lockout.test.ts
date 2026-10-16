@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { formatWait, lockSecondsFor, MAX_LOCK_SECONDS } from "./lockout";
+import {
+  burstRemainingSeconds,
+  formatWait,
+  lockSecondsFor,
+  MAX_LOCK_SECONDS,
+} from "./lockout";
 
 describe("lockSecondsFor", () => {
   it("dua kegagalan pertama tidak mengunci", () => {
@@ -26,5 +31,17 @@ describe("formatWait", () => {
     expect(formatWait(60)).toBe("1 menit");
     expect(formatWait(61)).toBe("2 menit");
     expect(formatWait(480)).toBe("8 menit");
+  });
+});
+
+describe("burstRemainingSeconds", () => {
+  it("sisa waktu habis saat kegagalan tertua keluar dari jendela", () => {
+    expect(burstRemainingSeconds(0, 15)).toBe(900);
+    expect(burstRemainingSeconds(300, 15)).toBe(600);
+    expect(burstRemainingSeconds(900, 15)).toBe(0);
+  });
+
+  it("tidak pernah negatif", () => {
+    expect(burstRemainingSeconds(5000, 15)).toBe(0);
   });
 });
