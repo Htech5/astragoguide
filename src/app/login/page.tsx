@@ -7,6 +7,11 @@ import { WheelWave } from "./wheel-wave";
 
 export const metadata = { title: `Masuk – ${BRAND.appName}` };
 
+// bcrypt dan kueri database bisa menumpuk saat puluhan orang masuk serentak.
+// Batas bawaan Vercel (10-15 detik) memutus permintaan di tengah jalan.
+// Server action mewarisi batas ini dari halaman yang memanggilnya.
+export const maxDuration = 60;
+
 export default async function LoginPage() {
   const session = await getSession();
   if (session) redirect(session.role === "ADMIN" ? "/admin" : "/form");

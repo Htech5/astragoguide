@@ -1,7 +1,7 @@
 import "dotenv/config";
-import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { hashPassword } from "../src/lib/password";
 import { normalizeSslMode } from "../src/lib/pg-url";
 import type { QuestionSection } from "../src/generated/prisma/enums";
 
@@ -314,20 +314,20 @@ async function main() {
 
   await prisma.user.upsert({
     where: { username: adminUsername },
-    update: { passwordHash: await bcrypt.hash(adminPassword, 12), role: "ADMIN" },
+    update: { passwordHash: await hashPassword(adminPassword), role: "ADMIN" },
     create: {
       username: adminUsername,
-      passwordHash: await bcrypt.hash(adminPassword, 12),
+      passwordHash: await hashPassword(adminPassword),
       role: "ADMIN",
     },
   });
 
   await prisma.user.upsert({
     where: { username: employeeUsername },
-    update: { passwordHash: await bcrypt.hash(employeePassword, 12), role: "EMPLOYEE" },
+    update: { passwordHash: await hashPassword(employeePassword), role: "EMPLOYEE" },
     create: {
       username: employeeUsername,
-      passwordHash: await bcrypt.hash(employeePassword, 12),
+      passwordHash: await hashPassword(employeePassword),
       role: "EMPLOYEE",
     },
   });

@@ -5,6 +5,7 @@ import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { logAudit } from "@/lib/audit";
 import { prisma } from "@/lib/db";
+import { hashPassword } from "@/lib/password";
 import { requireRole } from "@/lib/session";
 import { setSetting } from "@/lib/settings";
 
@@ -86,7 +87,7 @@ export async function changeAdminPassword(
 
   await prisma.user.update({
     where: { id: session.userId },
-    data: { passwordHash: await bcrypt.hash(parsed.data.password, 12) },
+    data: { passwordHash: await hashPassword(parsed.data.password) },
   });
   await logAudit(session.userId, "password.change-admin");
   return { success: "Password admin diperbarui." };
@@ -108,7 +109,7 @@ export async function resetEmployeePassword(
 
   await prisma.user.update({
     where: { id: employee.id },
-    data: { passwordHash: await bcrypt.hash(parsed.data.password, 12) },
+    data: { passwordHash: await hashPassword(parsed.data.password) },
   });
   await logAudit(session.userId, "password.reset-employee", { username: employee.username });
   return { success: `Password akun ${employee.username} direset.` };

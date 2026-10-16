@@ -13,7 +13,8 @@ function createClient() {
       // ponytail: pool per-instance. Knob PG_POOL_MAX bila Neon pooler sanggup lebih.
       // Antre request saat beban puncak, jangan gagal mendadak (default pg: tunggu selamanya → hang sampai fungsi timeout).
       max: Number(process.env.PG_POOL_MAX) || 10,
-      connectionTimeoutMillis: 15_000,
+      // Harus di bawah maxDuration fungsi, kalau tidak fungsi mati lebih dulu tanpa pesan.
+      connectionTimeoutMillis: 8_000,
       idleTimeoutMillis: 30_000,
     }),
   });

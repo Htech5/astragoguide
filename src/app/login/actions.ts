@@ -2,7 +2,6 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { prisma } from "@/lib/db";
 import {
@@ -12,6 +11,7 @@ import {
   pruneAttempts,
   recordFailure,
 } from "@/lib/rate-limit";
+import { verifyPassword } from "@/lib/password";
 import { setSessionCookie } from "@/lib/session";
 
 const LoginSchema = z.object({
@@ -55,9 +55,9 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   }
 
   const user = await prisma.user.findUnique({ where: { username } });
-  const passwordOk = user ? await bcrypt.compare(password, user.passwordHash) : false;
+  const check = user ? await verifyPassword(password, user.passwordHash) : { ok: false };
 
-  if (!user || !passwordOk) {
+  if (!user || !check.ok) {
     await recordFailure(key);
     const next = await getLockStatus(key);
     if (next.locked) {
@@ -70,6 +70,14 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return {
       error: `Username atau password salah.${left > 0 ? ` Sisa ${left} percobaan sebelum dikunci.` : ""}`,
     };
+  }
+
+  // Tulis ulang hash lama ke cost sekarang supaya login berikutnya tidak berat.
+  if (check.rehashed) {
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: check.rehashed },
+    });
   }
 
   await clearFailures(key);
