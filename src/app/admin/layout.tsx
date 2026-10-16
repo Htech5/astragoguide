@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
+import { LogoutButton } from "@/components/logout-button";
 import { getSession } from "@/lib/session";
 import { AdminNav } from "./admin-nav";
 
@@ -23,11 +24,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
             Administrator ·{" "}
             <span className="font-medium text-[color:var(--ink)]">{session.username}</span>
           </span>
-          <form action="/logout" method="post">
-            <button type="submit" className="btn-base btn-secondary px-3 py-1.5 text-[13px]">
-              Keluar
-            </button>
-          </form>
+          <LogoutButton className="btn-base btn-secondary px-3 py-1.5 text-[13px]" />
         </header>
 
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>

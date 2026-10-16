@@ -1,4 +1,5 @@
 import { BrandLogo } from "./brand-logo";
+import { LogoutButton } from "./logout-button";
 
 export function AppHeader({ username, subtitle }: { username: string; subtitle?: string }) {
   return (
@@ -25,11 +26,7 @@ export function AppHeader({ username, subtitle }: { username: string; subtitle?:
             <span className="hidden text-xs text-[color:var(--color-astra-100)] sm:inline">
               Masuk sebagai <span className="font-semibold text-white">{username}</span>
             </span>
-            <form action="/logout" method="post">
-              <button type="submit" className="btn-base btn-on-solid px-4 py-1.5 text-[13px]">
-                Keluar
-              </button>
-            </form>
+            <LogoutButton className="btn-base btn-on-solid px-4 py-1.5 text-[13px]" />
           </div>
         </div>
 
