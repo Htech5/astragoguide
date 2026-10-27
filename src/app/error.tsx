@@ -23,8 +23,8 @@ export default function AppError({
       <section className="w-full max-w-[380px] rounded-[26px] bg-[color:var(--surface)] px-6 py-7">
         <h1 className="display-2">Server sedang sibuk</h1>
         <p className="mt-2 text-[13px] ink-muted">
-          Permintaan Anda tidak selesai. Coba lagi sebentar. Bila tetap gagal, hubungi PIC Safety
-          cabang Anda dan sebutkan kode di bawah.
+          Permintaan Anda tidak selesai. Coba lagi sebentar. Bila tetap gagal, kirim kode di bawah
+          ke admin untuk dicek.
         </p>
         <button type="button" onClick={reset} className="btn-base btn-primary mt-5 w-full">
           Coba lagi
