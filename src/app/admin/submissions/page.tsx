@@ -4,6 +4,7 @@ import { buildWhere, filtersToQuery, parseFilters } from "@/lib/admin-filters";
 import { prisma } from "@/lib/db";
 import { FINAL_LABEL, FIT_LABEL, VRC_LABEL } from "@/lib/scoring";
 import { FilterBar } from "../filter-bar";
+import { DeleteSubmissionButton } from "./delete-submission-button";
 
 export const metadata = { title: "Submissions" };
 
@@ -85,7 +86,8 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/admi
                   <th className="py-2 pr-3">FIT</th>
                   <th className="py-2 pr-3">Suhu</th>
                   <th className="py-2 pr-3">Status akhir</th>
-                  <th className="py-2">Waktu</th>
+                  <th className="py-2 pr-3">Waktu</th>
+                  <th className="py-2">Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -123,12 +125,15 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/admi
                     <td className="py-2.5 pr-3">
                       <FinalBadge status={row.finalStatus} label={FINAL_LABEL[row.finalStatus]} />
                     </td>
-                    <td className="py-2.5 font-mono text-xs">
+                    <td className="py-2.5 pr-3 font-mono text-xs">
                       {new Intl.DateTimeFormat("id-ID", {
                         dateStyle: "short",
                         timeStyle: "short",
                         timeZone: "Asia/Jakarta",
                       }).format(row.createdAt)}
+                    </td>
+                    <td className="py-2.5">
+                      <DeleteSubmissionButton id={row.id} name={row.name} />
                     </td>
                   </tr>
                 ))}
