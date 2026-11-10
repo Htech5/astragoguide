@@ -133,7 +133,15 @@ export default async function SubmissionsPage({ searchParams }: PageProps<"/admi
                       }).format(row.createdAt)}
                     </td>
                     <td className="py-2.5">
-                      <DeleteSubmissionButton id={row.id} name={row.name} />
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/admin/submissions/${row.id}`}
+                          className="btn-base btn-secondary px-3.5 py-2 text-[13px]"
+                        >
+                          Lihat jawaban
+                        </Link>
+                        <DeleteSubmissionButton id={row.id} name={row.name} />
+                      </div>
                     </td>
                   </tr>
                 ))}
